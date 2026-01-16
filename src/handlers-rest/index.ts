@@ -1,4 +1,5 @@
 import { prisma } from '../prisma/db';
+import { generateJwtToken } from '../utils/jwt-validation';
 
 export const handleApiRequest = async (req: Request) => {
   const url = new URL(req.url);
@@ -41,7 +42,7 @@ const handleLogin = async (req: Request): Promise<Response> => {
     }
 
     // TODO:
-    const token = 'MiTokenNuevo';
+    const token = await generateJwtToken(user.id);
 
     return new Response(
       JSON.stringify({
