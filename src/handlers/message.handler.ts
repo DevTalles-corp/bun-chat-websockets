@@ -36,7 +36,7 @@ export const handleMessage = async (
         };
 
       default:
-        return createErrorResponse(`Unknown message type: ${type}`);
+        return createErrorResponse(`Type message not implemented: ${type}`);
     }
   } catch (error) {
     return createErrorResponse(`Validation error`);

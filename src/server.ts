@@ -1,3 +1,4 @@
+import { Payload } from './generated/prisma/internal/prismaNamespace';
 import { SERVER_CONFIG } from './config/server-config';
 
 import indexHtml from '../public/index.html';
@@ -5,6 +6,8 @@ import { generateUuid } from './utils/generate-uuid';
 import type { WebSocketData } from './types';
 import { handleMessage } from './handlers/message.handler';
 import { handleApiRequest } from './handlers-rest';
+import { validateJwtToken } from './utils/jwt-validation';
+import type { Sender } from './types/chat-message.types';
 
 export const createServer = () => {
   const server = Bun.serve<WebSocketData>({
@@ -20,10 +23,30 @@ export const createServer = () => {
         return response;
       }
 
+      //! Identificar nuestros clientes/usuarios
+      const cookies = new Bun.CookieMap(req.headers.get('Cookie') || '');
+      const jwt = cookies.get('X-Token');
+      if (!jwt) {
+        return new Response('Unauthorized', { status: 401 });
+      }
+
+      const { userId } = await validateJwtToken(jwt);
+      if (!userId) {
+        return new Response('Unauthorized', { status: 401 });
+      }
+
+      const user: Sender = {
+        id: userId,
+        email: 'temporal@temporal.com',
+        name: 'temporal temporal',
+      }; //TODO: userService
+
+      // TODO: validar que el usuario exista
+
       //* Identificar nuestros clientes
       const clientId = generateUuid();
       const upgraded = server.upgrade(req, {
-        data: { clientId },
+        data: { clientId, email: user.email, name: user.name, userId: userId },
       });
 
       if (upgraded) {
