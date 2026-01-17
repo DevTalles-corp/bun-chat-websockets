@@ -8,6 +8,7 @@ import { handleMessage } from './handlers/message.handler';
 import { handleApiRequest } from './handlers-rest';
 import { validateJwtToken } from './utils/jwt-validation';
 import type { Sender } from './types/chat-message.types';
+import { userService } from './services/user.service';
 
 export const createServer = () => {
   const server = Bun.serve<WebSocketData>({
@@ -35,13 +36,10 @@ export const createServer = () => {
         return new Response('Unauthorized', { status: 401 });
       }
 
-      const user: Sender = {
-        id: userId,
-        email: 'temporal@temporal.com',
-        name: 'temporal temporal',
-      }; //TODO: userService
-
-      // TODO: validar que el usuario exista
+      const user = await userService.getSenderById(userId);
+      if (!user) {
+        return new Response('Unauthorized', { status: 401 });
+      }
 
       //* Identificar nuestros clientes
       const clientId = generateUuid();
