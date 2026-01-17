@@ -80,3 +80,5 @@ class ChatMessageService {
 
   //! Parte de mensajes directos
 }
+
+export const chatMessageService = new ChatMessageService();
