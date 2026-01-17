@@ -52,5 +52,31 @@ class ChatMessageService {
     };
   }
 
+  async getGroupMessages(groupId: string): Promise<ChatMessage[]> {
+    const messages = await prisma.groupMessage.findMany({
+      where: { groupId },
+      include: {
+        sender: true,
+        // group: true
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+      take: 30,
+    });
+
+    return messages.map((message) => ({
+      id: message.id,
+      groupId: groupId,
+      content: message.content,
+      createdAt: message.createdAt.getTime(),
+      sender: {
+        email: message.sender.email,
+        id: message.sender.id,
+        name: message.sender.name,
+      },
+    }));
+  }
+
   //! Parte de mensajes directos
 }
