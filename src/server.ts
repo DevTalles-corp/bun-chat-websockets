@@ -54,14 +54,14 @@ export const createServer = () => {
       return new Response('Upgrade failed', { status: 500 });
     },
     websocket: {
-      open(ws) {
+      async open(ws) {
         //! Una nueva conexión
         //! Suscribir el cliente a un canal por defecto
         ws.subscribe(SERVER_CONFIG.defaultChannelName);
         ws.subscribe(ws.data.userId); // ABC-123 <-
 
         //! Cuando nos conectamos
-        const groupMessages = handleGetGroupMessages();
+        const groupMessages = await handleGetGroupMessages();
         ws.send(JSON.stringify(groupMessages));
 
         // TODO: notificar que este usuario se conectó al chat
