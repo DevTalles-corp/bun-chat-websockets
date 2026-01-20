@@ -37,13 +37,13 @@
 
     <script>
       // Crear cookies
-      const session = {
-        id: 1,
-        sessionId: 'Abc123',
-      };
-      const jwtToken = 'MiToken-JWT';
-      document.cookie = `session=${JSON.stringify(session)}`;
-      document.cookie = `X-Token=${jwtToken}`;
+      // const session = {
+      //   id: 1,
+      //   sessionId: 'Abc123',
+      // };
+      // const jwtToken = 'MiToken-JWT';
+      // document.cookie = `session=${JSON.stringify(session)}`;
+      // document.cookie = `X-Token=${jwtToken}`;
 
       let socket;
 
@@ -107,7 +107,15 @@
         event.preventDefault();
         if (!messageInput.value && messageInput.value.length === 0) return;
 
-        socket.send(messageInput.value);
+        const message = {
+          type: 'SEND_GROUP_MESSAGE', // TODO: SEND_DIRECT_MESSAGE
+          payload: {
+            content: messageInput.value,
+            // TODO: a quién le mandamos el mensaje
+          },
+        };
+
+        socket.send(JSON.stringify(message));
         // showMessage(messageInput.value);
         messageInput.value = '';
       });
