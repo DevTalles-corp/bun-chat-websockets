@@ -9,6 +9,10 @@ import { validateJwtToken } from './utils/jwt-validation';
 import type { Sender } from './types/chat-message.types';
 import { userService } from './services/user.service';
 import { handleGetGroupMessages } from './handlers/group-message.handlers';
+import {
+  handleAddConnectedUser,
+  handleRemoveConnectedUser,
+} from './handlers/connected-users.handler';
 
 export const createServer = () => {
   const server = Bun.serve<WebSocketData>({
@@ -65,6 +69,16 @@ export const createServer = () => {
         ws.send(JSON.stringify(groupMessages));
 
         // TODO: notificar que este usuario se conectó al chat
+        const connectUsersMessage = handleAddConnectedUser({
+          email: ws.data.email,
+          id: ws.data.userId,
+          name: ws.data.name,
+        });
+        ws.send(JSON.stringify(connectUsersMessage));
+        ws.publish(
+          SERVER_CONFIG.defaultChannelName,
+          JSON.stringify(connectUsersMessage)
+        );
       },
       async message(ws, message: string) {
         //* Todos los mensajes que llegan al servidor de la misma forma
@@ -86,6 +100,11 @@ export const createServer = () => {
         ws.unsubscribe(ws.data.userId);
 
         // TODO: Notificar que un usuario salio del chat
+        const connectUsersMessage = handleRemoveConnectedUser(ws.data.userId);
+        ws.publish(
+          SERVER_CONFIG.defaultChannelName,
+          JSON.stringify(connectUsersMessage)
+        );
       }, // a socket is closed
     }, // handlers
   });
